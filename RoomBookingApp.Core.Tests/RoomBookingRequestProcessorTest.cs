@@ -10,6 +10,7 @@ namespace RoomBookingApp.Core.Models
         private RoomBookingRequestProcessor _processor;
         private RoomBookingRequest _request;
         private Mock<IRoomBookingService> _roomBookingServiceMock;
+        private List<Room> _availableRooms;
 
         public RoomBookingRequestProcessorTest()
         {
@@ -25,6 +26,9 @@ namespace RoomBookingApp.Core.Models
             };
 
             _roomBookingServiceMock = new Mock<IRoomBookingService>();
+            _availableRooms = new List<Room>() { new Room() { Id = 1 } };
+            _roomBookingServiceMock.Setup(q => q.GetAvailableRooms(_request.Date)).Returns(_availableRooms);
+
             _processor = new RoomBookingRequestProcessor(_roomBookingServiceMock.Object);
 
         }
@@ -68,6 +72,17 @@ namespace RoomBookingApp.Core.Models
             savedBooking.FullName.ShouldBe(_request.FullName);
             savedBooking.Email.ShouldBe(_request.Email);
             savedBooking.Date.ShouldBe(_request.Date);
+            savedBooking.RoomId.ShouldBe(_availableRooms.First().Id);
+
+        }
+
+        [Fact]
+        public void Should_Not_Save_Booking_Request_If_Not_Available()
+        {
+
+            _availableRooms.Clear();
+            _processor.BookRoom(_request);
+            _roomBookingServiceMock.Verify(q => q.Save(It.IsAny<RoomBooking>()), Times.Never);
 
 
         }
