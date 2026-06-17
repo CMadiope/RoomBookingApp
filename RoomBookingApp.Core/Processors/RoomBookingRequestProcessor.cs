@@ -32,6 +32,8 @@ namespace RoomBookingApp.Core.Processors
                 roomBooking.RoomId = room.Id;
 
                 _roomBookingService.Save(roomBooking);
+
+                result.RoomBookingId = roomBooking.Id;
                 result.Flag = BookingResultFlag.Success;
             }
             else
